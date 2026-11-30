@@ -1,7 +1,6 @@
 import chalk from 'chalk'
 import path from 'path'
 import { info } from '../ui/info'
-import { build } from 'tsup'
 import { generateAccessToken } from '../utilities/access.token'
 import { deploy } from '../utilities/deploy'
 import { summary } from '../ui/summary'
@@ -34,6 +33,11 @@ export const publishAction = async (
 
   try {
     info('Build Workbook')
+
+    // Loaded lazily: a top-level import would put tsup (and its transitive
+    // typescript requirement) on every command's startup path, crashing
+    // isolated installs for commands that never build.
+    const { build } = await import('tsup')
 
     await build({
       config: false,
