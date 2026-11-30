@@ -40,6 +40,7 @@
     "simple-mock": "^0.8.0",
     "table": "^6.8.1",
     "tsup": "^8.5.1",
+    "typescript": "^5.0.0",
     "util": "^0.12.5",
     "uuid": "^11.1.1",
     "wildcard-match": "^5.1.2",
