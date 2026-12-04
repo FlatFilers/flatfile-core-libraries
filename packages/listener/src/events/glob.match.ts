@@ -1,6 +1,5 @@
 import { Arrayable } from './event.handler'
 import wildMatch from 'wildcard-match'
-import flat from 'flat'
 
 /**
  * Glob style matching of a value
@@ -34,8 +33,8 @@ export function objectMatches(
     throw new Error('You cannot filter a non-object')
   }
   let denied = false
-  const filter: FilterObj = flat(cleanFilter, { safe: true })
-  const flattened = flat(object, { safe: true }) as Record<
+  const filter: FilterObj = flattenWithSafeArrays(cleanFilter) as FilterObj
+  const flattened = flattenWithSafeArrays(object) as Record<
     string,
     JSONPrimitive
   >
@@ -98,3 +97,44 @@ type FilterObj = Record<
   string,
   Arrayable<JSONPrimitive> | Record<string, Arrayable<JSONPrimitive>>
 >
+
+/**
+ * Flatten a nested object into dot-notation keys, preserving the semantics of
+ * flat@5.0.2's flatten() with `{ safe: true }`:
+ *
+ * - Primitive values (string, number, boolean, null, undefined) are emitted
+ *   under their full dot path.
+ * - Arrays are NOT flattened into indexed keys (`foo.0`, `foo.1`, ...); the
+ *   array itself is kept as the value under its key.
+ * - Empty objects and empty arrays are emitted as leaf values.
+ *
+ * This inlines the only flatten() usage in the repo so the vulnerable `flat`
+ * package (CVE-2026-119051) can be dropped as a dependency.
+ */
+function flattenWithSafeArrays(
+  object: object
+): Record<string, unknown> {
+  const result: Record<string, unknown> = {}
+
+  const recurse = (value: unknown, prefix: string): void => {
+    for (const [key, child] of Object.entries(
+      value as Record<string, unknown>
+    )) {
+      const path = prefix ? `${prefix}.${key}` : key
+      if (Array.isArray(child)) {
+        result[path] = child
+      } else if (
+        child !== null &&
+        typeof child === 'object' &&
+        Object.keys(child).length > 0
+      ) {
+        recurse(child, path)
+      } else {
+        result[path] = child
+      }
+    }
+  }
+
+  recurse(object, '')
+  return result
+}

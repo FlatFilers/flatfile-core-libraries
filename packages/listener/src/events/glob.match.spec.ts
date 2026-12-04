@@ -239,5 +239,58 @@ describe('objectMatches', () => {
         objectMatches({ foo: 'bar', baz: 'qux' }, { baz: 'qux', foo: 'bar' })
       ).toBe(true)
     })
+
+    // Arrays of Primitives (flat's `safe: true` semantics)
+    test('matches values inside arrays of primitives', () => {
+      expect(objectMatches({ foo: ['bar', 'baz'] }, { foo: 'baz' })).toBe(true)
+      expect(objectMatches({ foo: ['bar', 'baz'] }, { foo: 'qux' })).toBe(false)
+    })
+
+    // Arrays of Objects (flat's `safe: true` semantics: arrays stay whole)
+    test('does not flatten arrays of objects into indexed keys', () => {
+      expect(
+        objectMatches({ foo: [{ bar: 'baz' }] }, { 'foo.bar': 'baz' })
+      ).toBe(false)
+    })
+
+    // Keys Containing Dots
+    test('matches keys containing dots by their full flattened path', () => {
+      expect(
+        objectMatches({ 'foo.bar': 'baz' }, { 'foo\\.bar': 'baz' })
+      ).toBe(true)
+      expect(
+        objectMatches({ foo: { bar: 'baz' } }, { 'foo\\.bar': 'baz' })
+      ).toBe(true)
+    })
+
+    // Numeric-like Keys
+    test('matches numeric-like keys', () => {
+      expect(objectMatches({ 0: 'a', 1: 'b' }, { 0: 'a' })).toBe(true)
+      expect(objectMatches({ foo: { 0: 'a' } }, { 'foo.0': 'a' })).toBe(true)
+      expect(
+        objectMatches({ foo: { 0: 'a' } }, { 'foo\\.0': 'a' })
+      ).toBe(true)
+    })
+
+    // Deep Nesting
+    test('matches deeply nested values', () => {
+      expect(
+        objectMatches(
+          { a: { b: { c: { d: { e: 'deep' } } } } },
+          { 'a.b.c.d.e': 'deep' }
+        )
+      ).toBe(true)
+      expect(
+        objectMatches(
+          { a: { b: { c: { d: { e: 'deep' } } } } },
+          { '**.e': 'deep' }
+        )
+      ).toBe(true)
+    })
+
+    // Empty Nested Objects
+    test('treats empty nested objects as leaf values, not null', () => {
+      expect(objectMatches({ foo: {} }, { foo: null })).toBe(false)
+    })
   })
 })
