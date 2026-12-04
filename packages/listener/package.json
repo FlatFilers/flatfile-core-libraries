@@ -2,6 +2,10 @@
   "name": "@flatfile/listener",
   "version": "1.1.3",
   "description": "A PubSub Listener for configuring and using Flatfile",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FlatFilers/flatfile-core-libraries.git"
+  },
   "type": "module",
   "browser": {
     "./dist/index.cjs": "./dist/index.browser.cjs",
