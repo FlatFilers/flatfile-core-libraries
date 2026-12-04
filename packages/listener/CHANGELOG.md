@@ -1,5 +1,11 @@
 # @flatfile/listener
 
+## 1.1.3
+
+### Patch Changes
+
+- de0f83c: Remove the `flat` dependency (CVE-2026-119051). The single internal `flatten()` usage in glob matching is replaced with an equivalent in-repo helper; no public API or behavior changes.
+
 ## 1.1.2
 
 ### Patch Changes
