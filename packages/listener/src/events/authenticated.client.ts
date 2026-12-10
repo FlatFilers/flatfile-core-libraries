@@ -1,5 +1,4 @@
 import { CrossEnvConfig } from '@flatfile/cross-env-config'
-import fetch from 'cross-fetch'
 import { ensureSingleTrailingSlash } from '../utils/helpers'
 
 export class AuthenticatedClient {
