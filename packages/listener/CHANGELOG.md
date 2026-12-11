@@ -1,5 +1,11 @@
 # @flatfile/listener
 
+## 1.1.4
+
+### Patch Changes
+
+- 7e6b307: Replace the cross-fetch dependency with native fetch, removing the vulnerable node-fetch dependency (CVE-2026-146588) from the listener dependency tree
+
 ## 1.1.3
 
 ### Patch Changes
