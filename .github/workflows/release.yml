@@ -13,6 +13,7 @@ concurrency: ${{ github.workflow }}-${{ github.ref }}
 jobs:
   release:
     name: Release
+    environment: npm-publish
     runs-on: ubuntu-latest
     permissions:
       contents: write      # For creating releases
